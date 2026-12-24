@@ -1,6 +1,6 @@
-// Builds the "Update PP6 times" bookmark. The inner function runs on the PolyTrack game page:
+// Builds the updater, as a bookmark and as a userscript. The inner function runs on the PolyTrack game page:
 // it reads the public boards there and sends them to this site. It must not use anything outside itself.
-window.PP6_BOOKMARK = (ids, site) => {
+{
   const run = async (ids, site) => {
     const game = 'https://app-polytrack.kodub.com', origin = new URL(site).origin;
     if (location.origin !== game) { location.href = game + '/0.6.3/'; return; }
@@ -35,7 +35,7 @@ window.PP6_BOOKMARK = (ids, site) => {
     addEventListener('message', e => {
       if (e.origin !== origin || !e.data) return;
       if (e.data.type === 'pp6-ready') e.source.postMessage(message, origin);
-      if (e.data.type === 'pp6-done') { sent = true; text.textContent = 'Done. The new times are on the PP6 Kacky Index tab.'; }
+      if (e.data.type === 'pp6-done') { sent = true; text.textContent = 'Done. The new times are on the PP6 Kacky Index tab.'; if (location.hash === '#pp6-update') setTimeout(() => window.close(), 600); }
     });
     if (window.opener) window.opener.postMessage(message, origin);
     // The game was not opened from the site (or that tab is gone): offer to open it with the data.
@@ -46,5 +46,18 @@ window.PP6_BOOKMARK = (ids, site) => {
       go.onclick = () => { if (window.open(site, '_blank')) go.remove(); else text.textContent = 'Your browser blocked the new tab. Allow pop-ups for PolyTrack and press the button again.'; };
     }, window.opener ? 2500 : 0);
   };
-  return 'javascript:' + encodeURIComponent('(' + run + ')(' + JSON.stringify(ids) + ',' + JSON.stringify(site) + ');void 0');
-};
+  const call = (ids, site) => '(' + run + ')(' + JSON.stringify(ids) + ',' + JSON.stringify(site) + ')';
+  window.PP6_BOOKMARK = (ids, site) => 'javascript:' + encodeURIComponent(call(ids, site) + ';void 0');
+  // Does nothing unless the site opened the game page with #pp6-update.
+  window.PP6_USERSCRIPT = (ids, site) => `// ==UserScript==
+// @name         PP6 Kacky Index updater
+// @namespace    ${site}
+// @version      1.0
+// @description  Lets the PP6 Kacky Index read the public PolyTrack boards when you press Update.
+// @match        https://app-polytrack.kodub.com/*
+// @run-at       document-end
+// @grant        none
+// ==/UserScript==
+if (location.hash === '#pp6-update') ${call(ids, site)};
+`;
+}

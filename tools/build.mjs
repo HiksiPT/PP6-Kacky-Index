@@ -13,7 +13,12 @@ export function build() {
   if (/<script src=|<link rel="stylesheet"/.test(html)) throw Error('A file was not inlined');
   return html;
 }
+export function userscript() {
+  const window = {}; new Function('window', src('data.js') + src('bookmark.js'))(window);
+  return window.PP6_USERSCRIPT(window.PP6_DATA.maps.map(m => m.id), 'https://hiksipt.github.io/PP6-Kacky-Index/');
+}
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   fs.writeFileSync(new URL('../docs/index.html', import.meta.url), build());
-  console.log('Built docs/index.html');
+  fs.writeFileSync(new URL('../docs/pp6-updater.user.js', import.meta.url), userscript());
+  console.log('Built docs/index.html and docs/pp6-updater.user.js');
 }

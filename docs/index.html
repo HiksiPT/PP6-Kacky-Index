@@ -99,6 +99,7 @@ li{margin-bottom:16px}#mark{display:inline-block;margin:10px 14px 4px 0;text-dec
 @media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr);padding-top:44px}#podium{grid-template-columns:minmax(0,1fr)}#podium button{min-height:150px}.best{grid-template-columns:minmax(0,1fr)}.strip{grid-template-columns:1fr 1fr}
 .row{grid-template-columns:42px minmax(0,1fr) 62px;padding:0 6px;gap:8px}.row>:nth-child(3),.row>:nth-child(4),.row>:nth-child(5){display:none}}
 @media(max-width:600px){.top{position:static}nav{gap:0 16px}.pad{padding-block:52px}#stairs{height:150px;gap:1px}h1 em{-webkit-text-stroke-width:1.5px}.facts{grid-template-columns:1fr 1fr}dialog th,dialog td{padding:8px 5px;font-size:13px}.panel{box-shadow:6px 6px 0 var(--ink)}}
+details{margin:10px 0}
 </style>
 </head>
 <body>
@@ -194,11 +195,12 @@ li{margin-bottom:16px}#mark{display:inline-block;margin:10px 14px 4px 0;text-dec
 <dialog id="upd"><button class="x" aria-label="Close">×</button>
   <h2>Update data</h2>
   <div id="upd-here">
-    <p>PolyTrack's server only answers its own game page. A bookmark button can read the times there and send them back to this page. Use a computer for this.</p>
-    <ol><li><b>Once only:</b> drag this button to your bookmarks bar. If you can't see the bar, press Ctrl+Shift+B (⌘+Shift+B on a Mac).<br><a id="mark" class="buy" href="#rankings">Update PP6 times</a><span id="mark-note" role="status"></span></li>
-    <li>Open the game from here.<br><button id="open-game" class="ghost">Open PolyTrack</button></li>
-    <li>On the PolyTrack tab, click the bookmark. The new times appear here in a few seconds.</li></ol>
-    <details><summary>What the bookmark does</summary><p>It reads the 75 public leaderboards, shows its progress, and sends the result to this page. It doesn't touch your account or your runs.</p></details>
+    <p>PolyTrack's server only answers its own game page, so a small helper reads the times there and sends them back to this page. Use a computer for this.</p>
+    <ol><li><b>Once only:</b> install <a href="https://www.tampermonkey.net/" target="_blank" rel="noreferrer">Tampermonkey</a>, then <a href="https://hiksipt.github.io/PP6-Kacky-Index/pp6-updater.user.js" target="_blank">add the updater script</a>. This works in Opera, Chrome, Edge and Firefox.</li>
+    <li>Press the button. A PolyTrack tab opens, reads the boards and closes again.<br><button id="open-game" class="buy">Update now</button></li></ol>
+    <details><summary>Without Tampermonkey (not in Opera)</summary><ol><li>Drag this button to your bookmarks bar. If you can't see the bar, press Ctrl+Shift+B (⌘+Shift+B on a Mac).<br><a id="mark" class="buy" href="#rankings">Update PP6 times</a><span id="mark-note" role="status"></span></li>
+    <li>Press Update now, then click the bookmark on the PolyTrack tab.</li></ol></details>
+    <details><summary>What the updater does</summary><p>It reads the 75 public leaderboards, shows its progress, and sends the result to this page. It doesn't touch your account or your runs.</p></details>
   </div>
   <p id="upd-away" hidden>Updating works on the <a href="https://hiksipt.github.io/PP6-Kacky-Index/" target="_blank" rel="noreferrer">live site</a>, not in this copy.</p>
   <p id="umsg" role="status"></p>
@@ -402,9 +404,9 @@ window.PP6_DATA = {"generatedAt":"2026-12-24T02:30:27.262Z","maps":[{"id":"0983a
 })(typeof window === 'undefined' ? globalThis : window);
 </script>
 <script>
-// Builds the "Update PP6 times" bookmark. The inner function runs on the PolyTrack game page:
+// Builds the updater, as a bookmark and as a userscript. The inner function runs on the PolyTrack game page:
 // it reads the public boards there and sends them to this site. It must not use anything outside itself.
-window.PP6_BOOKMARK = (ids, site) => {
+{
   const run = async (ids, site) => {
     const game = 'https://app-polytrack.kodub.com', origin = new URL(site).origin;
     if (location.origin !== game) { location.href = game + '/0.6.3/'; return; }
@@ -439,7 +441,7 @@ window.PP6_BOOKMARK = (ids, site) => {
     addEventListener('message', e => {
       if (e.origin !== origin || !e.data) return;
       if (e.data.type === 'pp6-ready') e.source.postMessage(message, origin);
-      if (e.data.type === 'pp6-done') { sent = true; text.textContent = 'Done. The new times are on the PP6 Kacky Index tab.'; }
+      if (e.data.type === 'pp6-done') { sent = true; text.textContent = 'Done. The new times are on the PP6 Kacky Index tab.'; if (location.hash === '#pp6-update') setTimeout(() => window.close(), 600); }
     });
     if (window.opener) window.opener.postMessage(message, origin);
     // The game was not opened from the site (or that tab is gone): offer to open it with the data.
@@ -450,8 +452,21 @@ window.PP6_BOOKMARK = (ids, site) => {
       go.onclick = () => { if (window.open(site, '_blank')) go.remove(); else text.textContent = 'Your browser blocked the new tab. Allow pop-ups for PolyTrack and press the button again.'; };
     }, window.opener ? 2500 : 0);
   };
-  return 'javascript:' + encodeURIComponent('(' + run + ')(' + JSON.stringify(ids) + ',' + JSON.stringify(site) + ');void 0');
-};
+  const call = (ids, site) => '(' + run + ')(' + JSON.stringify(ids) + ',' + JSON.stringify(site) + ')';
+  window.PP6_BOOKMARK = (ids, site) => 'javascript:' + encodeURIComponent(call(ids, site) + ';void 0');
+  // Does nothing unless the site opened the game page with #pp6-update.
+  window.PP6_USERSCRIPT = (ids, site) => `// ==UserScript==
+// @name         PP6 Kacky Index updater
+// @namespace    ${site}
+// @version      1.0
+// @description  Lets the PP6 Kacky Index read the public PolyTrack boards when you press Update.
+// @match        https://app-polytrack.kodub.com/*
+// @run-at       document-end
+// @grant        none
+// ==/UserScript==
+if (location.hash === '#pp6-update') ${call(ids, site)};
+`;
+}
 </script>
 <script>
 {
@@ -604,7 +619,7 @@ window.PP6_BOOKMARK = (ids, site) => {
   $('upd-here').hidden = !here; $('upd-away').hidden = here;
   $('mark').href = window.PP6_BOOKMARK(maps.map(m => m.id), location.origin + location.pathname);
   $('mark').addEventListener('click', e => { e.preventDefault(); $('mark-note').textContent = 'Drag it to the bookmarks bar, then click it on the PolyTrack tab.'; });
-  $('open-game').onclick = () => { $('umsg').textContent = window.open(GAME + '/0.6.3/', 'pp6-game') ? 'Waiting for the bookmark on the PolyTrack tab…' : 'Your browser blocked the new tab. Allow pop-ups for this site and try again.'; };
+  $('open-game').onclick = () => { $('umsg').textContent = window.open(GAME + '/0.6.3/#pp6-update', '_blank') ? 'Reading the times on the PolyTrack tab. If nothing happens there, the updater script is not installed or is switched off.' : 'Your browser blocked the new tab. Allow pop-ups for this site and try again.'; };
   addEventListener('message', e => {
     if (e.origin !== GAME || !e.data || e.data.type !== 'pp6-boards') return;
     show($('upd'));

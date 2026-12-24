@@ -100,11 +100,12 @@
 <dialog id="upd"><button class="x" aria-label="Close">×</button>
   <h2>Update data</h2>
   <div id="upd-here">
-    <p>PolyTrack's server only answers its own game page. A bookmark button can read the times there and send them back to this page. Use a computer for this.</p>
-    <ol><li><b>Once only:</b> drag this button to your bookmarks bar. If you can't see the bar, press Ctrl+Shift+B (⌘+Shift+B on a Mac).<br><a id="mark" class="buy" href="#rankings">Update PP6 times</a><span id="mark-note" role="status"></span></li>
-    <li>Open the game from here.<br><button id="open-game" class="ghost">Open PolyTrack</button></li>
-    <li>On the PolyTrack tab, click the bookmark. The new times appear here in a few seconds.</li></ol>
-    <details><summary>What the bookmark does</summary><p>It reads the 75 public leaderboards, shows its progress, and sends the result to this page. It doesn't touch your account or your runs.</p></details>
+    <p>PolyTrack's server only answers its own game page, so a small helper reads the times there and sends them back to this page. Use a computer for this.</p>
+    <ol><li><b>Once only:</b> install <a href="https://www.tampermonkey.net/" target="_blank" rel="noreferrer">Tampermonkey</a>, then <a href="https://hiksipt.github.io/PP6-Kacky-Index/pp6-updater.user.js" target="_blank">add the updater script</a>. This works in Opera, Chrome, Edge and Firefox.</li>
+    <li>Press the button. A PolyTrack tab opens, reads the boards and closes again.<br><button id="open-game" class="buy">Update now</button></li></ol>
+    <details><summary>Without Tampermonkey (not in Opera)</summary><ol><li>Drag this button to your bookmarks bar. If you can't see the bar, press Ctrl+Shift+B (⌘+Shift+B on a Mac).<br><a id="mark" class="buy" href="#rankings">Update PP6 times</a><span id="mark-note" role="status"></span></li>
+    <li>Press Update now, then click the bookmark on the PolyTrack tab.</li></ol></details>
+    <details><summary>What the updater does</summary><p>It reads the 75 public leaderboards, shows its progress, and sends the result to this page. It doesn't touch your account or your runs.</p></details>
   </div>
   <p id="upd-away" hidden>Updating works on the <a href="https://hiksipt.github.io/PP6-Kacky-Index/" target="_blank" rel="noreferrer">live site</a>, not in this copy.</p>
   <p id="umsg" role="status"></p>

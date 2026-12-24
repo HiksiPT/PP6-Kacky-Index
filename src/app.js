@@ -148,7 +148,7 @@
   $('upd-here').hidden = !here; $('upd-away').hidden = here;
   $('mark').href = window.PP6_BOOKMARK(maps.map(m => m.id), location.origin + location.pathname);
   $('mark').addEventListener('click', e => { e.preventDefault(); $('mark-note').textContent = 'Drag it to the bookmarks bar, then click it on the PolyTrack tab.'; });
-  $('open-game').onclick = () => { $('umsg').textContent = window.open(GAME + '/0.6.3/', 'pp6-game') ? 'Waiting for the bookmark on the PolyTrack tab…' : 'Your browser blocked the new tab. Allow pop-ups for this site and try again.'; };
+  $('open-game').onclick = () => { $('umsg').textContent = window.open(GAME + '/0.6.3/#pp6-update', '_blank') ? 'Reading the times on the PolyTrack tab. If nothing happens there, the updater script is not installed or is switched off.' : 'Your browser blocked the new tab. Allow pop-ups for this site and try again.'; };
   addEventListener('message', e => {
     if (e.origin !== GAME || !e.data || e.data.type !== 'pp6-boards') return;
     show($('upd'));
