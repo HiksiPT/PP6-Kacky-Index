@@ -1,6 +1,6 @@
 // node tools/test.mjs [folder holding the original site's kr.mjs and kacky-snapshot.json]
 import fs from 'fs'; import assert from 'assert';
-await import('../docs/engine.js');
+await import('../src/engine.js');
 const K = globalThis.KTI, here = new URL('..', import.meta.url);
 const maps = JSON.parse(fs.readFileSync(new URL('data/maps-full.json', here)));
 const snap = JSON.parse(fs.readFileSync(new URL('data/boards.json', here)));
@@ -15,6 +15,8 @@ for (const b of r.boards) { const s = K.scoreBoard(b.runs, 1, K.PP6); assert(s.e
 const p = K.prepare(snap, maps, K.PP6), t = K.rankPrepared(p, K.PP6);
 const x = t.players[20], same = K.withRun(p, K.PP6, x.userId, x.runs[0].map.id, x.runs[0].frames).players.find(q => q.userId === x.userId);
 assert(Math.abs(same.power - x.power) < 1e-6, 'repeating an existing run changes nothing');
+const { build } = await import('./build.mjs');
+assert.equal(fs.readFileSync(new URL('docs/index.html', here), 'utf8').replace(/\r\n/g, '\n'), build(), 'docs/index.html is out of date: run node tools/build.mjs');
 console.log('PP6 checks pass;', r.players.length, 'players', r.runs, 'runs, merged', r.merged.length);
 if (process.argv[2]) {
   const dir = 'file:///' + process.argv[2].replace(/\\/g, '/') + '/';

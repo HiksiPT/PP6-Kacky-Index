@@ -9,7 +9,7 @@ try {
   const file = given || fs.readdirSync(dl).filter(f => /^pp6-boards.*\.json$/.test(f)).map(f => path.join(dl, f)).sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)[0];
   if (!file) stop('there is no pp6-boards.json in Downloads. Update the site first and press Save data file.');
   let next; try { next = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { stop(file + ' is not valid JSON.'); }
-  const live = fs.readFileSync(path.join(root, 'docs/data.js'), 'utf8'), now = JSON.parse(live.slice(live.indexOf('= ') + 2, live.lastIndexOf(';')));
+  const live = fs.readFileSync(path.join(root, 'src/data.js'), 'utf8'), now = JSON.parse(live.slice(live.indexOf('= ') + 2, live.lastIndexOf(';')));
   const when = new Date(next.generatedAt), count = ts => ts.reduce((s, t) => s + (Array.isArray(t) ? t : t.entries).length, 0);
   if (isNaN(when) || !Array.isArray(next.tracks)) stop(file + ' is not a PP6 data file.');
   const have = new Map(next.tracks.map(t => [t.trackId, t])), missing = now.maps.filter(m => !Array.isArray(have.get(m.id)?.entries));
@@ -21,9 +21,9 @@ try {
   if (dry) { console.log('Dry run: nothing changed.'); process.exit(0); }
   const boards = path.join(root, 'data/boards.json'), old = fs.existsSync(boards) ? fs.readFileSync(boards) : null;
   fs.copyFileSync(file, boards);
-  try { console.log(run('node', 'tools/build-data.mjs')); console.log(run('node', 'tools/test.mjs')); }
-  catch (e) { if (old) fs.writeFileSync(boards, old); fs.writeFileSync(path.join(root, 'docs/data.js'), live); throw e; }
-  run('git', 'commit', '-m', 'Update times to ' + next.generatedAt.slice(0, 16).replace('T', ' ') + ' UTC', '--', 'docs/data.js');
+  try { console.log(run('node', 'tools/build-data.mjs')); console.log(run('node', 'tools/build.mjs')); console.log(run('node', 'tools/test.mjs')); }
+  catch (e) { if (old) fs.writeFileSync(boards, old); fs.writeFileSync(path.join(root, 'src/data.js'), live); run('node', 'tools/build.mjs'); throw e; }
+  run('git', 'commit', '-m', 'Update times to ' + next.generatedAt.slice(0, 16).replace('T', ' ') + ' UTC', '--', 'src/data.js', 'docs/index.html');
   run('git', 'push', 'origin', 'main');
   console.log('\nPublished. The live site updates in about a minute: https://hiksipt.github.io/PP6-Kacky-Index/');
 } catch (e) { stop((e.stderr || e.message || String(e)).toString().trim()); }

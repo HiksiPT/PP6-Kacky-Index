@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PP6 Kacky Index</title>
+<meta name="claude:search" content="Player ranking for the 75 Kacky maps of Poliest Poly 6, a PolyTrack tournament. Search the ladder, open a player's runs, compare new and old scoring equations, get map recommendations from a coach, and browse map weights and boards. Cream, black and purple with heavy type.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#rankings"><span>PT</span>PP6 Kacky Index</a>
+  <nav aria-label="Main">
+    <a href="#rankings">Rankings</a><a href="#coach">Coach</a><a href="#maps">Maps</a><a href="#methodology">Methodology</a>
+    <a href="https://www.kodub.com/apps/polytrack" target="_blank" rel="noreferrer">Play ↗</a>
+  </nav>
+</header>
+<main>
+<section id="v-rankings" class="view">
+  <div class="hero">
+    <div>
+      <p class="eye">Poliest Poly 6 · 75 Kacky maps</p>
+      <h1>Difficulty is<br><em>the point.</em></h1>
+      <p class="lede">A ranking for bug abuse, hard tricks and improbable finishes. The fewer players who finish a map, the more it is worth, and decisive gaps score extra.</p>
+    </div>
+    <aside class="card">
+      <p class="eye"><i class="dot"></i>Snapshot</p>
+      <strong id="when"></strong>
+      <span id="counts"></span>
+      <button id="open-update" class="buy">Update data</button>
+    </aside>
+  </div>
+  <div class="stairs">
+    <div class="stairs-head"><b>What each map is worth</b><span id="stair-note">Most finishes to fewest. Pick a bar to open its board.</span></div>
+    <div id="stairs"></div>
+  </div>
+  <div id="podium"></div>
+  <div class="pad">
+    <div class="head"><h2>Kacky rankings</h2>
+      <div class="tools">
+        <label>Find a player<input id="q" type="search" placeholder="Search nickname…" autocomplete="off"></label>
+        <div class="seg" role="group" aria-label="Equations"><button data-eq="PP6" aria-pressed="true">PP6 equations</button><button data-eq="PP5" aria-pressed="false">Old PP5</button></div>
+        <button id="copy" class="ghost">Copy JSON</button>
+      </div>
+    </div>
+    <div class="bar" id="summary"></div>
+    <div class="row rhead"><span>Rank</span><span>Player</span><span>Hardest</span><span>Proof</span><span id="other-col">Old rank</span><span class="r">KTI</span></div>
+    <div id="rows"></div>
+    <div class="pager"><button id="prev" class="ghost">← Previous</button><span id="page"></span><button id="next" class="ghost">Next →</button></div>
+  </div>
+</section>
+
+<section id="v-coach" class="view" hidden>
+  <div class="sub"><p class="eye">Coach · clear or improve</p><h1>Find your next<br><em>breakthrough.</em></h1>
+    <p class="lede">The coach tries every one of the 75 maps against your current results, re-ranks the whole table each time, and weighs the gain against how reachable it is.</p></div>
+  <div class="panel">
+    <div class="head"><h2>Which map pays most?</h2>
+      <div class="pick"><label for="cq">Find a player</label><input id="cq" type="search" placeholder="Type a nickname…" autocomplete="off"><div id="sugg"></div></div></div>
+    <div id="coach-out"></div>
+    <form id="what">
+      <h3>What if?</h3><p>Try a time on any map and see where it would put this player.</p>
+      <div class="tools"><label>Map<select id="wm"></select></label><label>Time (m:ss.mmm or seconds)<input id="wt" placeholder="0:31.500" autocomplete="off"></label><button class="buy">Calculate</button></div>
+      <p id="wo" role="status"></p>
+    </form>
+  </div>
+</section>
+
+<section id="v-maps" class="view" hidden>
+  <div class="sub"><p class="eye">75 maps · most finishes to fewest</p><h1>The climb.</h1>
+    <p class="lede">Maps are ordered by how many players finished them. See the best time and what a run is worth at each place. Pick a map to open its board.</p></div>
+  <div class="pad"><div class="scroll"><table><thead><tr><th>#</th><th>Map</th><th>Builder</th><th class="r">Finishers</th><th>Best run</th><th class="r">Weight</th><th class="r">1st</th><th class="r">5th</th><th class="r">Last</th></tr></thead><tbody id="mrows"></tbody></table></div></div>
+</section>
+
+<section id="v-methodology" class="view" hidden>
+  <div class="sub"><p class="eye">Open formulas</p><h1>What changed<br><em>for PP6.</em></h1>
+    <p class="lede">The scoring idea is the same as on the PP5 site. Five settings were built around 50 maps and that event's boards, so they were reworked for 75.</p></div>
+  <div class="pad"><div class="scroll"><table class="chg"><thead><tr><th>Setting</th><th>PP5</th><th>PP6</th><th>Why</th></tr></thead><tbody>
+    <tr><td>Difficulty order</td><td>Hand-made list, 1–50</td><td>Number of finishes, 1–75</td><td>The map most players finished is #1 and the one fewest finished is #75. It updates with the data.</td></tr>
+    <tr><td>Player count</td><td>Raw count</td><td>Raw count, ties equal</td><td>Maps with the same number of finishes share one weight. The one listed first makes no difference.</td></tr>
+    <tr><td>Portfolio</td><td>Best 36, decay .971</td><td>Best 54, decay .9808</td><td>Still 72% of the maps, and the last counted run keeps the same share.</td></tr>
+    <tr><td>Gap curve</td><td>52.65</td><td>61</td><td>PP6 gaps are tighter. This restores the average gap score PP5 had (47 out of 100).</td></tr>
+    <tr><td>Rating base</td><td>5+ clears</td><td>8+ clears</td><td>About the same share of the maps. Sets who defines the 1000 average.</td></tr>
+  </tbody></table></div>
+  <div class="method">
+    <div><h3>1. Difficulty</h3><p>Both parts come from the number of finishes. 72% is the map's position when all 75 are sorted from most to fewest, and 28% is how small the count itself is, on a log scale. Tied maps share the middle position.</p><code>D = .72 × (position − 1) / 74 + .28 × scarcity<br>weight = .16 + 1.92 × D^.74</code></div>
+    <div><h3>2. Completion</h3><p>35% of a run's base value is for finishing at all.</p><code>completion = 100</code></div>
+    <div><h3>3. Placement</h3><p>31% rewards position on a steep curve. First is 100, second is 40, fifth is 12.</p><code>place = 100 / rank^1.34</code></div>
+    <div><h3>4. Separation</h3><p>34% rewards the time gap to the next finisher. A better place can never score less than a worse one.</p><code>gap = (next time − time) / time<br>separation = 100 × (1 − e^(−61 × gap))</code></div>
+    <div><h3>5. Map points</h3><p>The three parts are added and multiplied by the map weight. A best run gets 11.3% extra.</p><code>points = weight × crown × (.35C + .31P + .34S)</code></div>
+    <div><h3>6. Power and KTI</h3><p>Your best 54 runs are summed with a slow decay, then put on a scale where the average player with 8 or more clears is 1000.</p><code>power = Σ pointsᵢ × .9808^(i−1)<br>KTI = 1000 + 300 × (power − mean) / spread</code></div>
+  </div>
+  <div class="notes"><h3>Who is counted</h3><p>Names tagged TAS or BF are left out, and so are the accounts removed on the PP5 site. Known alternate accounts stay merged, and accounts sharing one distinctive name of six or more letters are merged, keeping the faster run on each map. Merged this way: <span id="merged"></span>.</p>
+  <p>Times come from the public PolyTrack boards, including unverified runs, because Kacky runs are not verified there. KTI values are relative to each event, so a PP6 rating and a PP5 rating are not directly comparable. This is an independent project and not an official Kodub or PolyTrack ranking.</p></div>
+  </div>
+</section>
+</main>
+<footer><a class="brand" href="#rankings"><span>PT</span>PP6 Kacky Index</a><p>Based on the Kacky model from PolyTrack Index.</p><span id="foot"></span></footer>
+
+<dialog id="dlg"><button class="x" aria-label="Close">×</button><div id="dbody"></div></dialog>
+<dialog id="upd"><button class="x" aria-label="Close">×</button>
+  <h2>Update data</h2>
+  <div id="upd-here">
+    <p>PolyTrack's server only answers its own game page. A bookmark button can read the times there and send them back to this page. Use a computer for this.</p>
+    <ol><li><b>Once only:</b> drag this button to your bookmarks bar. If you can't see the bar, press Ctrl+Shift+B (⌘+Shift+B on a Mac).<br><a id="mark" class="buy" href="#rankings">Update PP6 times</a><span id="mark-note" role="status"></span></li>
+    <li>Open the game from here.<br><button id="open-game" class="ghost">Open PolyTrack</button></li>
+    <li>On the PolyTrack tab, click the bookmark. The new times appear here in a few seconds.</li></ol>
+    <details><summary>What the bookmark does</summary><p>It reads the 75 public leaderboards, shows its progress, and sends the result to this page. It doesn't touch your account or your runs.</p></details>
+  </div>
+  <p id="upd-away" hidden>Updating works on the <a href="https://hiksipt.github.io/PP6-Kacky-Index/" target="_blank" rel="noreferrer">live site</a>, not in this copy.</p>
+  <p id="umsg" role="status"></p>
+  <div class="tools"><button id="save" class="ghost" hidden>Save data file</button><button id="reset" class="ghost" hidden>Go back to the built-in snapshot</button></div>
+  <p class="fine">Updated times stay in this browser. Other visitors see the built-in snapshot until the site owner publishes a new one. Already have a saved data file? <input id="file" type="file" accept=".json,application/json" aria-label="Load a saved data file"></p>
+</dialog>
+<script src="data.js"></script><script src="engine.js"></script><script src="bookmark.js"></script><script src="app.js"></script>
+</body>
+</html>

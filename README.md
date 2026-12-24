@@ -8,10 +8,11 @@ Maps are ordered by how many players finished them. The scoring is based on the 
 
 ## Files
 
-- `docs/`: the site (plain HTML, CSS and JavaScript, no build step)
-- `docs/engine.js`: the scoring. `KTI.PP6` holds the new constants, `KTI.PP5` the original ones
-- `docs/data.js`: the built-in snapshot
-- `docs/bookmark.js`: the bookmark button that reads the boards
+- `src/`: the site's source (plain HTML, CSS and JavaScript)
+- `docs/index.html`: the live site, built from `src/` into one file with `node tools/build.mjs`
+- `src/engine.js`: the scoring. `KTI.PP6` holds the new constants, `KTI.PP5` the original ones
+- `src/data.js`: the built-in snapshot
+- `src/bookmark.js`: the bookmark button that reads the boards
 - `data/maps-full.json`: the 75 maps and their track IDs. Its order only breaks ties
 
 ## Updating the times
