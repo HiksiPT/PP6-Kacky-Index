@@ -6,6 +6,7 @@ const given = process.argv.slice(2).find(a => !a.startsWith('--'));
 const stop = m => { console.error('\nNot published: ' + m); process.exit(1); };
 const run = (cmd, ...a) => execFileSync(cmd, a, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 try {
+  if (!dry && run('git', 'status', '--porcelain', '--', 'src', 'docs')) stop('there are unsaved changes in src or docs. Commit or undo them first.');
   const live = fs.readFileSync(path.join(root, 'src/data.js'), 'utf8'), now = JSON.parse(live.slice(live.indexOf('= ') + 2, live.lastIndexOf(';')));
   let next;
   if (given) { try { next = JSON.parse(fs.readFileSync(given, 'utf8')); } catch { stop(given + ' is not a readable JSON file.'); } }

@@ -19,4 +19,6 @@ Maps are ordered by how many players finished them. The scoring is based on the 
 
 For everyone (site owner): double-click `Publish new times.cmd`. It reads the 75 boards from the official PolyTrack page in a hidden Edge window, checks them, rebuilds the site, runs the tests and pushes. It needs Node 22 or newer.
 
+`tools/daily.cmd` does the same without a window, for Windows Task Scheduler. The result of its last run is in `last-publish.log`.
+
 For yourself: open **Update data** on the site. It uses a small Tampermonkey script, `docs/pp6-updater.user.js`.
