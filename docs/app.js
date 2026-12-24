@@ -33,7 +33,7 @@
     $('when').textContent = day(snap.generatedAt);
     $('counts').textContent = num(t.players.length) + ' players · 75 maps';
     $('foot').textContent = 'Snapshot ' + snap.generatedAt.slice(0, 10);
-    $('reset').hidden = snap === builtIn;
+    $('reset').hidden = $('save').hidden = snap === builtIn;
     const chosen = $('wm').value;
     $('wm').innerHTML = ordered.map(m => `<option value="${m.id}">#${m.order} ${esc(m.name)}</option>`).join('');
     if (chosen) $('wm').value = chosen;
@@ -107,11 +107,6 @@
   }
 
   const copy = async (text, btn) => { const was = btn.textContent; try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied'; } catch { btn.textContent = 'Copy was blocked'; } setTimeout(() => { btn.textContent = was; }, 1800); };
-  const snippet = `(async()=>{const ids="${maps.map(m => m.id).join(' ')}".split(" ");const tracks=[];let k=0;
-const work=async()=>{while(k<ids.length){const i=k++;const entries=[];let total=0,skip=0;do{const r=await fetch("https://vps.kodub.com/v6/leaderboard?version=0.6.3&trackId="+ids[i]+"&skip="+skip+"&amount=500&onlyVerified=false");if(!r.ok)throw Error("Board "+(i+1)+": "+r.status);const j=await r.json();total=j.total;entries.push(...j.entries);skip+=500}while(skip<total);tracks[i]={trackId:ids[i],total,entries}}};
-await Promise.all([work(),work(),work(),work()]);
-const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({generatedAt:new Date().toISOString(),tracks})]));a.download="pp6-boards.json";a.click();console.log("Saved pp6-boards.json")})()`;
-  $('snip').textContent = snippet;
 
   document.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -135,14 +130,33 @@ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.st
     $('wo').textContent = `${me.name}: #${r.rank} on ${r.map.name} for ${r.score.toFixed(1)} points. KTI ${me.rating.toFixed(1)} → ${a.rating.toFixed(1)} (${d >= 0 ? '+' : ''}${d.toFixed(1)}), overall rank ${me.rank} → ${a.rank}.`;
   });
   $('copy').onclick = () => copy(JSON.stringify({ generatedAt: snap.generatedAt, equations: K[eq], rankings: tables[eq].players.map(p => ({ rank: p.rank, userId: p.userId, name: p.name, country: p.country, rating: +p.rating.toFixed(1), power: +p.power.toFixed(2), clears: p.clears, bestRuns: p.records, hardestClear: p.hardest, averagePlace: +p.avgPlace.toFixed(2), runs: p.runs.map(r => ({ map: r.map.order, name: r.map.name, rank: r.rank, timeMs: r.frames, points: +r.score.toFixed(2) })) })) }, null, 1), $('copy'));
-  $('copy-snip').onclick = () => copy(snippet, $('copy-snip'));
   $('open-update').onclick = () => show($('upd'));
+  // Takes a snapshot from the bookmark or a file; throws with a readable message if it is not usable.
+  function take(raw) {
+    snap = clean(raw); compute();
+    let kept = true; try { localStorage.setItem(KEY, JSON.stringify(snap)); } catch { kept = false; }
+    $('umsg').textContent = `Updated: ${num(tables.PP6.runs)} finishes as of ${day(snap.generatedAt)}.${kept ? '' : ' This browser could not store it, so it lasts until you reload.'}`;
+  }
   $('file').addEventListener('change', async () => {
     const f = $('file').files[0]; if (!f) return;
-    try { snap = clean(JSON.parse(await f.text())); compute(); let kept = true; try { localStorage.setItem(KEY, JSON.stringify(snap)); } catch { kept = false; } $('umsg').textContent = `Loaded ${num(tables.PP6.runs)} finishes from ${day(snap.generatedAt)}.${kept ? '' : ' This browser could not store it, so it lasts until you reload.'}`; }
+    try { take(JSON.parse(await f.text())); }
     catch (err) { $('umsg').textContent = err instanceof SyntaxError ? 'That file is not valid JSON.' : err.message; }
     $('file').value = '';
   });
+
+  const GAME = 'https://app-polytrack.kodub.com', here = /^(hiksipt\.github\.io|localhost|127\.0\.0\.1)$/.test(location.hostname);
+  $('upd-here').hidden = !here; $('upd-away').hidden = here;
+  $('mark').href = window.PP6_BOOKMARK(maps.map(m => m.id), location.origin + location.pathname);
+  $('mark').addEventListener('click', e => { e.preventDefault(); $('mark-note').textContent = 'Drag it to the bookmarks bar, then click it on the PolyTrack tab.'; });
+  $('open-game').onclick = () => { $('umsg').textContent = window.open(GAME + '/0.6.3/', 'pp6-game') ? 'Waiting for the bookmark on the PolyTrack tab…' : 'Your browser blocked the new tab. Allow pop-ups for this site and try again.'; };
+  addEventListener('message', e => {
+    if (e.origin !== GAME || !e.data || e.data.type !== 'pp6-boards') return;
+    show($('upd'));
+    try { take(e.data.boards); e.source.postMessage({ type: 'pp6-done' }, GAME); } catch (err) { $('umsg').textContent = err.message; }
+  });
+  // Opened by the bookmark itself: tell it this page is ready for the data.
+  if (here && window.opener) window.opener.postMessage({ type: 'pp6-ready' }, GAME);
+  $('save').onclick = () => { const a = document.createElement('a'), u = URL.createObjectURL(new Blob([JSON.stringify(snap)], { type: 'application/json' })); a.href = u; a.download = 'pp6-boards.json'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); };
   $('reset').onclick = () => { try { localStorage.removeItem(KEY); } catch {} snap = builtIn; compute(); $('umsg').textContent = 'Showing the built-in snapshot.'; };
   addEventListener('hashchange', route);
 

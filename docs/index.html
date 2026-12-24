@@ -99,13 +99,18 @@
 <dialog id="dlg"><button class="x" aria-label="Close">×</button><div id="dbody"></div></dialog>
 <dialog id="upd"><button class="x" aria-label="Close">×</button>
   <h2>Update data</h2>
-  <p>PolyTrack's server only answers its own game page, so the times are fetched there and loaded here. It takes about a minute.</p>
-  <ol><li>Open <a href="https://app-polytrack.kodub.com/0.6.3/" target="_blank" rel="noreferrer">the PolyTrack game page</a> and press F12, then choose Console.</li>
-  <li>Paste this script and press Enter. It only reads the 75 public boards, then saves <b>pp6-boards.json</b>.<br><button id="copy-snip" class="ghost">Copy script</button><pre id="snip"></pre></li>
-  <li>Load that file here.<br><input id="file" type="file" accept=".json,application/json"></li></ol>
-  <p id="umsg" role="status"></p><button id="reset" class="ghost" hidden>Go back to the built-in snapshot</button>
-  <p class="fine">Loaded data stays in this browser. Other visitors see the built-in snapshot.</p>
+  <div id="upd-here">
+    <p>PolyTrack's server only answers its own game page. A bookmark button can read the times there and send them back to this page. Use a computer for this.</p>
+    <ol><li><b>Once only:</b> drag this button to your bookmarks bar. If you can't see the bar, press Ctrl+Shift+B (⌘+Shift+B on a Mac).<br><a id="mark" class="buy" href="#rankings">Update PP6 times</a><span id="mark-note" role="status"></span></li>
+    <li>Open the game from here.<br><button id="open-game" class="ghost">Open PolyTrack</button></li>
+    <li>On the PolyTrack tab, click the bookmark. The new times appear here in a few seconds.</li></ol>
+    <details><summary>What the bookmark does</summary><p>It reads the 75 public leaderboards, shows its progress, and sends the result to this page. It doesn't touch your account or your runs.</p></details>
+  </div>
+  <p id="upd-away" hidden>Updating works on the <a href="https://hiksipt.github.io/PP6-Kacky-Index/" target="_blank" rel="noreferrer">live site</a>, not in this copy.</p>
+  <p id="umsg" role="status"></p>
+  <div class="tools"><button id="save" class="ghost" hidden>Save data file</button><button id="reset" class="ghost" hidden>Go back to the built-in snapshot</button></div>
+  <p class="fine">Updated times stay in this browser. Other visitors see the built-in snapshot until the site owner publishes a new one. Already have a saved data file? <input id="file" type="file" accept=".json,application/json" aria-label="Load a saved data file"></p>
 </dialog>
-<script src="data.js"></script><script src="engine.js"></script><script src="app.js"></script>
+<script src="data.js"></script><script src="engine.js"></script><script src="bookmark.js"></script><script src="app.js"></script>
 </body>
 </html>

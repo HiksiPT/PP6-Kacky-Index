@@ -11,11 +11,14 @@ Maps are ordered by how many players finished them. The scoring is based on the 
 - `docs/`: the site (plain HTML, CSS and JavaScript, no build step)
 - `docs/engine.js`: the scoring. `KTI.PP6` holds the new constants, `KTI.PP5` the original ones
 - `docs/data.js`: the built-in snapshot
+- `docs/bookmark.js`: the bookmark button that reads the boards
 - `data/maps-full.json`: the 75 maps and their track IDs. Its order only breaks ties
 
 ## Updating the times
 
-1. On the site, open **Update data** and follow the steps to save `pp6-boards.json`.
-2. Copy that file to `data/boards.json`.
-3. Run `node tools/build-data.mjs`, then `node tools/test.mjs`.
-4. Commit and push `docs/data.js`.
+For yourself: open **Update data** on the site and follow the steps. It uses a bookmark button on the PolyTrack page, because PolyTrack's server only answers its own game page.
+
+For everyone (site owner):
+
+1. Update the site as above and press **Save data file**.
+2. Double-click `Publish new times.cmd`. It takes the newest `pp6-boards.json` from Downloads, checks it, rebuilds the snapshot, runs the tests and pushes.
