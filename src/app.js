@@ -12,11 +12,11 @@
   // Accepts only the fields the page uses, and only for the 75 known maps.
   function clean(raw) {
     const by = new Map((raw && raw.tracks || []).map(t => [t && t.trackId, t]));
-    if (!raw || isNaN(new Date(raw.generatedAt))) throw Error('This is not a PP6 boards file.');
+    if (!raw || isNaN(new Date(raw.generatedAt))) throw Error('Not PP6 board data.');
     return { generatedAt: new Date(raw.generatedAt).toISOString(), tracks: maps.map(m => {
       const t = by.get(m.id);
-      if (!t || !Array.isArray(t.entries)) throw Error('The file has no board for ' + m.name + '.');
-      return { trackId: m.id, entries: t.entries.filter(e => e && typeof e.userId === 'string' && e.frames > 0).map(e => ({ userId: e.userId, nickname: String(e.nickname || 'Anonymous'), frames: +e.frames, countryCode: e.countryCode || null })) };
+      if (!t || !Array.isArray(t.entries)) throw Error('No board for ' + m.name + '.');
+      return { trackId: m.id, entries: t.entries.filter(e => e && /^[0-9a-f]{64}$/.test(e.userId) && e.frames > 0).map(e => ({ userId: e.userId, nickname: String(e.nickname || 'Anonymous'), frames: +e.frames, countryCode: e.countryCode || null })) };
     }) };
   }
 
@@ -33,7 +33,6 @@
     $('when').textContent = day(snap.generatedAt);
     $('counts').textContent = num(t.players.length) + ' players · 75 maps';
     $('foot').textContent = 'Snapshot ' + snap.generatedAt.slice(0, 10);
-    $('reset').hidden = $('save').hidden = snap === builtIn;
     const chosen = $('wm').value;
     $('wm').innerHTML = ordered.map(m => `<option value="${m.id}">#${m.order} ${esc(m.name)}</option>`).join('');
     if (chosen) $('wm').value = chosen;
@@ -130,34 +129,33 @@
     $('wo').textContent = `${me.name}: #${r.rank} on ${r.map.name} for ${r.score.toFixed(1)} points. KTI ${me.rating.toFixed(1)} → ${a.rating.toFixed(1)} (${d >= 0 ? '+' : ''}${d.toFixed(1)}), overall rank ${me.rank} → ${a.rank}.`;
   });
   $('copy').onclick = () => copy(JSON.stringify({ generatedAt: snap.generatedAt, equations: K[eq], rankings: tables[eq].players.map(p => ({ rank: p.rank, userId: p.userId, name: p.name, country: p.country, rating: +p.rating.toFixed(1), power: +p.power.toFixed(2), clears: p.clears, bestRuns: p.records, hardestClear: p.hardest, averagePlace: +p.avgPlace.toFixed(2), runs: p.runs.map(r => ({ map: r.map.order, name: r.map.name, rank: r.rank, timeMs: r.frames, points: +r.score.toFixed(2) })) })) }, null, 1), $('copy'));
-  $('open-update').onclick = () => show($('upd'));
-  // Takes a snapshot from the bookmark or a file; throws with a readable message if it is not usable.
-  function take(raw) {
-    snap = clean(raw); compute();
-    let kept = true; try { localStorage.setItem(KEY, JSON.stringify(snap)); } catch { kept = false; }
-    $('umsg').textContent = `Updated: ${num(tables.PP6.runs)} finishes as of ${day(snap.generatedAt)}.${kept ? '' : ' This browser could not store it, so it lasts until you reload.'}`;
+  // Reads one board through the community proxy, because PolyTrack's own server only answers the game page.
+  async function board(id) {
+    const entries = []; let total;
+    do {
+      const url = 'https://ptproxy.cwcinc.dev/v6/leaderboard?version=0.6.3&trackId=' + id + '&skip=' + entries.length + '&amount=500&onlyVerified=false';
+      const read = async () => { const r = await fetch(url, { signal: AbortSignal.timeout(20000) }); if (!r.ok) throw Error('status ' + r.status); return r.json(); };
+      const j = await read().catch(() => new Promise(go => setTimeout(go, 1500)).then(read));
+      if (!Array.isArray(j.entries) || !(j.total >= 0) || (!j.entries.length && entries.length < j.total)) throw Error('unreadable board');
+      total = j.total; entries.push(...j.entries);
+    } while (entries.length < total);
+    return { trackId: id, entries };
   }
-  $('file').addEventListener('change', async () => {
-    const f = $('file').files[0]; if (!f) return;
-    try { take(JSON.parse(await f.text())); }
-    catch (err) { $('umsg').textContent = err instanceof SyntaxError ? 'That file is not valid JSON.' : err.message; }
-    $('file').value = '';
-  });
-
-  const GAME = 'https://app-polytrack.kodub.com', here = /^(hiksipt\.github\.io|localhost|127\.0\.0\.1)$/.test(location.hostname);
-  $('upd-here').hidden = !here; $('upd-away').hidden = here;
-  $('mark').href = window.PP6_BOOKMARK(maps.map(m => m.id), location.origin + location.pathname);
-  $('mark').addEventListener('click', e => { e.preventDefault(); $('mark-note').textContent = 'Drag it to the bookmarks bar, then click it on the PolyTrack tab.'; });
-  $('open-game').onclick = () => { $('umsg').textContent = window.open(GAME + '/0.6.3/#pp6-update', '_blank') ? 'Reading the times on the PolyTrack tab. If nothing happens there, the updater script is not installed or is switched off.' : 'Your browser blocked the new tab. Allow pop-ups for this site and try again.'; };
-  addEventListener('message', e => {
-    if (e.origin !== GAME || !e.data || e.data.type !== 'pp6-boards') return;
-    show($('upd'));
-    try { take(e.data.boards); e.source.postMessage({ type: 'pp6-done' }, GAME); } catch (err) { $('umsg').textContent = err.message; }
-  });
-  // Opened by the bookmark itself: tell it this page is ready for the data.
-  if (here && window.opener) window.opener.postMessage({ type: 'pp6-ready' }, GAME);
-  $('save').onclick = () => { const a = document.createElement('a'), u = URL.createObjectURL(new Blob([JSON.stringify(snap)], { type: 'application/json' })); a.href = u; a.download = 'pp6-boards.json'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); };
-  $('reset').onclick = () => { try { localStorage.removeItem(KEY); } catch {} snap = builtIn; compute(); $('umsg').textContent = 'Showing the built-in snapshot.'; };
+  $('update').onclick = async () => {
+    const button = $('update'), say = m => { $('umsg').textContent = m; }, runs = s => s.tracks.reduce((n, t) => n + t.entries.length, 0);
+    const tracks = []; let next = 0, done = 0, failed = false;
+    const work = async () => { while (next < maps.length && !failed) { const i = next++; tracks[i] = await board(maps[i].id); button.textContent = 'Reading ' + ++done + ' of ' + maps.length; } };
+    button.disabled = true; button.textContent = 'Reading 0 of ' + maps.length; say('');
+    try {
+      await Promise.all([work(), work(), work(), work()]).catch(e => { failed = true; throw e; });
+      const fresh = clean({ generatedAt: new Date().toISOString(), tracks }), change = runs(fresh) - runs(snap);
+      if (runs(fresh) < runs(snap) * .9) throw Error('incomplete');
+      snap = fresh; compute();
+      try { localStorage.setItem(KEY, JSON.stringify(snap)); } catch {}
+      say('Up to date. ' + (change > 0 ? num(change) + ' new ' + (change === 1 ? 'finish.' : 'finishes.') : 'No new finishes.'));
+    } catch { say("Couldn't read the leaderboards, so nothing changed. Try again in a minute."); }
+    button.disabled = false; button.textContent = 'Update data';
+  };
   addEventListener('hashchange', route);
 
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.generatedAt > builtIn.generatedAt) snap = clean(s); } catch {}
